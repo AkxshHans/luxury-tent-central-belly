@@ -6,8 +6,8 @@ setTimeout(done,1400);
 const G=window.gsap;let lenis;
 if(window.Lenis&&!reduce){lenis=new Lenis({lerp:.085});if(G){lenis.on("scroll",ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}else{const r=t=>{lenis.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r)}}
 const go=el=>lenis?lenis.scrollTo(el,{duration:1.6}):el.scrollIntoView({behavior:reduce?"auto":"smooth"});
-const setTab=k=>{$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));$$(".tp").forEach(p=>p.classList.toggle("on",p.dataset.p===k))};
-$$(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+const setTab=k=>{$$(".tabs:not(.cf) button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));$$(".tp").forEach(p=>p.classList.toggle("on",p.dataset.p===k))};
+$$(".tabs:not(.cf) button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 const closeMenu=()=>{body.classList.remove("menuopen");$("#burger").setAttribute("aria-expanded","false");lenis&&lenis.start()};
 $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const t=$(a.getAttribute("href"));if(!t)return;e.preventDefault();if(a.dataset.tab)setTab(a.dataset.tab);closeMenu();document.activeElement.blur();$(".dd").classList.remove("open");go(t)}));
 $("#burger").onclick=()=>{const o=body.classList.toggle("menuopen");$("#burger").setAttribute("aria-expanded",o);if(lenis)o?lenis.stop():lenis.start()};
@@ -113,4 +113,11 @@ G.fromTo(".pv img",{xPercent:0},{xPercent:-14,ease:"none",scrollTrigger:{trigger
 $$(".col figure").forEach(f=>G.from($("img",f),{clipPath:"inset(100% 0 0 0)",scale:1.15,duration:1.5,ease:"power4.out",scrollTrigger:{trigger:f,start:"top 88%"}}));
 $$(".panel").forEach(s=>{G.fromTo($(".media img",s),{scale:1.14},{scale:1,ease:"none",scrollTrigger:{trigger:s,start:"top bottom",end:"top top",scrub:true}})});
 addEventListener("load",()=>{ScrollTrigger.sort();ScrollTrigger.refresh()});
+/* catalog: filter, pick pieces, send to the inquiry form */
+$$(".cf button").forEach(b=>b.onclick=()=>{$$(".cf button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});$$(".cgroup").forEach(c=>c.classList.toggle("off",b.dataset.k!=="all"&&c.dataset.k!==b.dataset.k));window.ScrollTrigger&&ScrollTrigger.refresh()});
+const picks=new Set(),tray=$("#tray"),note=$("#form textarea"),PRE="I would like to rent: ";
+$$(".ask").forEach(b=>b.onclick=()=>{const n=b.dataset.item,on=!picks.has(n);on?picks.add(n):picks.delete(n);b.setAttribute("aria-pressed",on);b.textContent=on?"Added \u2713":"Add to inquiry";b.closest(".it-c").classList.toggle("sel",on);
+ tray.hidden=!picks.size;$("span",tray).textContent=picks.size+(picks.size===1?" piece":" pieces")+" selected";
+ const rest=note.value.split("\n").filter(l=>!l.startsWith(PRE)).join("\n").trim();note.value=[rest,picks.size?PRE+[...picks].join("; "):""].filter(Boolean).join("\n")});
+$("button",tray).onclick=()=>go($("#contact"));
 })();
